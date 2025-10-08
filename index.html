@@ -1,1 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftFleet - Door-to-Door Vehicle Rentals</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚗</text></svg>">
+    
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Tailwind's gray-50 */
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        .modal-content, .toast-notification {
+            animation: slide-up 0.4s ease-out;
+        }
+        @keyframes slide-up {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        /* Animation for elements on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Custom gradient for hero */
+        .hero-gradient {
+             background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-lg shadow-sm sticky top-0 z-50 transition-all duration-300">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-3xl font-extrabold text-blue-600 tracking-tighter">SwiftFleet</a>
+            <div class="hidden md:flex items-center space-x-8 font-medium">
+                <a href="#home" class="text-gray-600 hover:text-blue-600 transition duration-300">Home</a>
+                <a href="#fleet" class="text-gray-600 hover:text-blue-600 transition duration-300">Our Fleet</a>
+                <a href="#features" class="text-gray-600 hover:text-blue-600 transition duration-300">Why Us</a>
+                <a href="#contact" class="text-gray-600 hover:text-blue-600 transition duration-300">Contact</a>
+            </div>
+            <button onclick="openLoginModal()" class="bg-blue-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-blue-700 transition-transform duration-300 hover:scale-105 shadow-sm">
+                Login / Sign Up
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="relative hero-gradient pt-24 pb-28 md:pt-32 md:pb-40">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight tracking-tight">Your Ride, Delivered to Your Doorstep.</h1>
+                <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">Rent bikes and cars with ultimate convenience. No pickups, no waiting. Just book online and we'll bring it to you.</p>
+                <a href="#fleet" class="mt-8 inline-block bg-blue-600 text-white font-bold text-lg px-8 py-4 rounded-lg hover:bg-blue-700 transition duration-300 shadow-lg transform hover:scale-105">
+                    Explore Our Fleet
+                </a>
+            </div>
+        </section>
+
+        <!-- Our Fleet Section -->
+        <section id="fleet" class="py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-4 reveal">Find the Perfect Vehicle</h2>
+                <p class="text-center text-gray-500 mb-12 reveal">Filter by category to find exactly what you need.</p>
+                
+                <!-- Filters -->
+                <div id="filters" class="flex justify-center space-x-2 md:space-x-4 mb-12 reveal">
+                    <button class="filter-btn active bg-blue-600 text-white font-semibold px-6 py-2 rounded-full shadow" onclick="filterVehicles('all')">All</button>
+                    <button class="filter-btn bg-white text-gray-700 font-semibold px-6 py-2 rounded-full shadow" onclick="filterVehicles('car')">Cars</button>
+                    <button class="filter-btn bg-white text-gray-700 font-semibold px-6 py-2 rounded-full shadow" onclick="filterVehicles('bike')">Bikes</button>
+                </div>
+                
+                <!-- Vehicle Grid -->
+                <div id="vehicleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                    <!-- Vehicle Cards will be dynamically populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose Us Section -->
+        <section id="features" class="bg-white py-20">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-12 reveal">Why Choose SwiftFleet?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+                    <!-- Feature 1 -->
+                    <div class="flex flex-col items-center reveal">
+                        <div class="bg-blue-100 text-blue-600 rounded-full w-20 h-20 flex items-center justify-center text-3xl font-bold mb-4"><i class="fa-solid fa-door-open"></i></div>
+                        <h3 class="text-xl font-semibold mb-2">Doorstep Delivery</h3>
+                        <p class="text-gray-600">No more wasting time. We deliver and pick up your rental vehicle right at your location.</p>
+                    </div>
+                    <!-- Feature 2 -->
+                    <div class="flex flex-col items-center reveal">
+                        <div class="bg-emerald-100 text-emerald-600 rounded-full w-20 h-20 flex items-center justify-center text-3xl font-bold mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3 class="text-xl font-semibold mb-2">Transparent Pricing</h3>
+                        <p class="text-gray-600">Enjoy clear, upfront pricing with no hidden fees. The price you see is the price you pay.</p>
+                    </div>
+                    <!-- Feature 3 -->
+                    <div class="flex flex-col items-center reveal">
+                        <div class="bg-amber-100 text-amber-600 rounded-full w-20 h-20 flex items-center justify-center text-3xl font-bold mb-4"><i class="fa-solid fa-headset"></i></div>
+                        <h3 class="text-xl font-semibold mb-2">24/7 Support</h3>
+                        <p class="text-gray-600">Our dedicated support team is always available to assist you with any queries or issues.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section id="testimonials" class="py-20 bg-blue-50">
+             <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-12 reveal">What Our Customers Say</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Testimonial 1 -->
+                    <div class="bg-white p-8 rounded-lg shadow-md reveal">
+                        <p class="text-gray-600 italic mb-4">"The convenience is unmatched! I booked a car for a weekend trip and it was delivered to my apartment on time. The whole process was incredibly smooth."</p>
+                        <div class="flex items-center">
+                            <img src="https://placehold.co/50x50/e2e8f0/334155?text=AV" alt="User" class="w-12 h-12 rounded-full mr-4">
+                            <div>
+                                <p class="font-bold">Anjali Verma</p>
+                                <p class="text-sm text-gray-500">Frequent Renter</p>
+                            </div>
+                        </div>
+                    </div>
+                     <!-- Testimonial 2 -->
+                    <div class="bg-white p-8 rounded-lg shadow-md reveal">
+                        <p class="text-gray-600 italic mb-4">"SwiftFleet is a game-changer for city travel. Renting a scooter for my daily commute has never been easier. Highly recommended!"</p>
+                        <div class="flex items-center">
+                            <img src="https://placehold.co/50x50/e2e8f0/334155?text=RK" alt="User" class="w-12 h-12 rounded-full mr-4">
+                            <div>
+                                <p class="font-bold">Rohan Kumar</p>
+                                <p class="text-sm text-gray-500">Daily Commuter</p>
+                            </div>
+                        </div>
+                    </div>
+                     <!-- Testimonial 3 -->
+                    <div class="bg-white p-8 rounded-lg shadow-md reveal">
+                        <p class="text-gray-600 italic mb-4">"I was impressed with the professionalism of the delivery staff and the quality of the vehicle. The app is easy to use and the pricing is very fair."</p>
+                        <div class="flex items-center">
+                            <img src="https://placehold.co/50x50/e2e8f0/334155?text=PS" alt="User" class="w-12 h-12 rounded-full mr-4">
+                            <div>
+                                <p class="font-bold">Priya Sharma</p>
+                                <p class="text-sm text-gray-500">Weekend Explorer</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-6 text-center">
+            <h3 class="text-3xl font-extrabold tracking-tighter">SwiftFleet</h3>
+            <p class="mt-2 text-gray-400">Your trusted partner for door-to-door vehicle rentals.</p>
+            <div class="flex justify-center space-x-6 mt-6">
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f text-xl"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter text-xl"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram text-xl"></i></a>
+            </div>
+            <div class="mt-8">
+                <p>Email: support@swiftfleet.com | Phone: +91 12345 67890</p>
+                <p class="text-sm mt-2 text-gray-500">© 2024 SwiftFleet. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals and Notifications -->
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-backdrop hidden">
+        <!-- ... existing booking modal ... -->
+    </div>
+    
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-md modal-content">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-2xl font-semibold">Welcome Back!</h3>
+                <button onclick="closeLoginModal()" class="text-gray-400 hover:text-gray-600 text-3xl">&times;</button>
+            </div>
+            <div class="p-8">
+                <form>
+                    <div class="mb-4">
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="you@example.com">
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="w-full text-white bg-blue-600 font-semibold px-6 py-3 rounded-lg hover:bg-blue-700">Login</button>
+                    <p class="text-center text-sm text-gray-600 mt-4">
+                        Don't have an account? <a href="#" class="font-medium text-blue-600 hover:underline">Sign Up</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg opacity-0 transition-opacity duration-300 toast-notification z-[110]">
+        <p id="toastMessage"></p>
+    </div>
+
+    <script>
+        // --- Vehicle Data ---
+        const vehicles = [
+            { name: 'Honda Activa 6G', type: 'bike', spec: 'Scooter | Automatic', price: 50, image: 'https://placehold.co/600x400/3b82f6/ffffff?text=Honda+Activa' },
+            { name: 'Maruti Swift', type: 'car', spec: 'Hatchback | 5 Seats', price: 150, image: 'https://placehold.co/600x400/10b981/ffffff?text=Maruti+Swift' },
+            { name: 'Royal Enfield Classic 350', type: 'bike', spec: 'Motorcycle | Manual', price: 80, image: 'https://placehold.co/600x400/ef4444/ffffff?text=Royal+Enfield' },
+            { name: 'Hyundai Creta', type: 'car', spec: 'SUV | 5 Seats', price: 250, image: 'https://placehold.co/600x400/f59e0b/ffffff?text=Hyundai+Creta' },
+            { name: 'TVS Jupiter', type: 'bike', spec: 'Scooter | Automatic', price: 45, image: 'https://placehold.co/600x400/6366f1/ffffff?text=TVS+Jupiter' },
+            { name: 'Tata Nexon', type: 'car', spec: 'Compact SUV | 5 Seats', price: 220, image: 'https://placehold.co/600x400/84cc16/ffffff?text=Tata+Nexon' },
+            { name: 'Bajaj Pulsar NS200', type: 'bike', spec: 'Motorcycle | Manual', price: 70, image: 'https://placehold.co/600x400/f97316/ffffff?text=Bajaj+Pulsar' },
+            { name: 'Mahindra XUV700', type: 'car', spec: 'SUV | 7 Seats', price: 350, image: 'https://placehold.co/600x400/64748b/ffffff?text=Mahindra+XUV' },
+        ];
+        
+        // --- DOM Elements ---
+        const vehicleGrid = document.getElementById('vehicleGrid');
+        const loginModal = document.getElementById('loginModal');
+        const bookingModal = document.getElementById('bookingModal'); // Keeping your booking modal logic container
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // --- Scroll Animations ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // Stop observing the element once it's visible for better performance
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // --- UI Rendering ---
+        function renderVehicles(filter = 'all') {
+            vehicleGrid.innerHTML = '';
+            const filteredVehicles = vehicles.filter(v => filter === 'all' || v.type === filter);
+
+            // Added a message for when no vehicles match the filter
+            if (filteredVehicles.length === 0) {
+                vehicleGrid.innerHTML = `<p class="text-center text-gray-500 col-span-full">No vehicles found in this category.</p>`;
+                return;
+            }
+
+            filteredVehicles.forEach(v => {
+                const card = document.createElement('div');
+                card.className = 'vehicle-card bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300 reveal';
+                card.setAttribute('data-type', v.type);
+                // Escaped single quotes in vehicle names to prevent bugs in the onclick handler
+                const safeVehicleName = v.name.replace(/'/g, "\\'");
+                card.innerHTML = `
+                    <div class="relative">
+                        <img src="${v.image}" alt="${v.name}" class="w-full h-48 object-cover">
+                        <span class="absolute top-2 right-2 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded-full">Available</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-1">${v.name}</h3>
+                        <p class="text-gray-500 mb-4 text-sm">${v.spec}</p>
+                        <div class="flex justify-between items-center">
+                            <p class="text-2xl font-bold text-blue-600">₹${v.price}<span class="text-sm font-normal text-gray-500">/hr</span></p>
+                            <button onclick="openBookingModal('${safeVehicleName}', ${v.price})" class="bg-blue-100 text-blue-700 font-semibold px-4 py-2 rounded-lg hover:bg-blue-200 transition duration-300">Book Now</button>
+                        </div>
+                    </div>
+                `;
+                vehicleGrid.appendChild(card);
+                // FIX: The observer now watches each new card as it is created.
+                observer.observe(card);
+            });
+        }
+        
+        // --- Filtering Logic ---
+        function filterVehicles(type) {
+            renderVehicles(type);
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-600', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-700');
+            });
+            const activeButton = document.querySelector(`.filter-btn[onclick="filterVehicles('${type}')"]`);
+            activeButton.classList.add('active', 'bg-blue-600', 'text-white');
+            activeButton.classList.remove('bg-white', 'text-gray-700');
+        }
+
+        // --- Modal Logic ---
+        function openLoginModal() { loginModal.classList.remove('hidden'); }
+        function closeLoginModal() { loginModal.classList.add('hidden'); }
+        
+        // Your existing booking modal logic needs to be placed here.
+        // For brevity, I'll assume it's the same as your provided code.
+        // The bookingModal element is already targeted.
+        // Make sure to populate the booking modal's inner HTML if it's not already in the file.
+
+        // --- Toast Notification Logic ---
+        let toastTimeout;
+        function showToast(message) {
+            clearTimeout(toastTimeout);
+            toastMessage.textContent = message;
+            toast.classList.remove('opacity-0');
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        // --- Initial Setup & Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderVehicles(); // This renders the initial vehicles and sets them up to be observed.
+            
+            // This now only observes the static elements, not the vehicle cards which are handled by renderVehicles.
+            const staticRevealElements = document.querySelectorAll('.reveal:not(.vehicle-card)');
+            staticRevealElements.forEach(el => observer.observe(el));
+            
+            // Add your booking modal inner HTML here if it's not present in the static HTML
+            if (!bookingModal.innerHTML) {
+                 bookingModal.innerHTML = `<div class="bg-white rounded-lg shadow-2xl w-full max-w-lg modal-content">
+                    <div class="flex justify-between items-center p-5 border-b">
+                        <h3 class="text-2xl font-semibold">Book Your Ride</h3>
+                        <button onclick="closeBookingModal()" class="text-gray-400 hover:text-gray-600 text-3xl">&times;</button>
+                    </div>
+                    <div class="p-6">
+                        <div id="bookingForm">
+                            <h4 class="text-lg font-medium mb-4">You are booking: <span id="vehicleName" class="text-blue-600 font-bold"></span></h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label for="pickup" class="block text-sm font-medium text-gray-700 mb-1">Pickup Date & Time</label>
+                                    <input type="datetime-local" id="pickup" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label for="dropoff" class="block text-sm font-medium text-gray-700 mb-1">Drop-off Date & Time</label>
+                                    <input type="datetime-local" id="dropoff" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Delivery Address</label>
+                                <textarea id="address" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your full address for delivery"></textarea>
+                            </div>
+                             <div class="mb-6 bg-blue-50 p-4 rounded-lg text-center">
+                                <p class="text-gray-600">Estimated Total</p>
+                                <p id="estimatedTotal" class="text-3xl font-bold text-blue-700">₹0</p>
+                            </div>
+                        </div>
+                        <div id="confirmationMessage" class="hidden text-center py-8">
+                             <svg class="w-16 h-16 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <h3 class="text-2xl font-semibold text-gray-800">Booking Confirmed!</h3>
+                            <p class="text-gray-600 mt-2">Our team will contact you shortly. Your vehicle is on its way!</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end items-center p-5 border-t" id="modalFooter">
+                        <button onclick="closeBookingModal()" class="text-gray-600 bg-gray-100 px-6 py-2 rounded-lg mr-3 hover:bg-gray-200">Cancel</button>
+                        <button onclick="confirmBooking()" class="text-white bg-blue-600 font-semibold px-6 py-2 rounded-lg hover:bg-blue-700">Confirm Booking</button>
+                    </div>
+                </div>`;
+            }
+        });
+        
+        // --- Booking Logic (Adapted to use new elements and toast) ---
+        let currentVehicleRate = 0;
+        
+        function openBookingModal(vehicleName, rate) {
+            const vehicleNameEl = document.getElementById('vehicleName');
+            const pickupInput = document.getElementById('pickup');
+            
+            vehicleNameEl.textContent = vehicleName;
+            currentVehicleRate = rate;
+            updateEstimatedTotal();
+
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            pickupInput.min = now.toISOString().slice(0, 16);
+            
+            document.getElementById('bookingForm').classList.remove('hidden');
+            document.getElementById('confirmationMessage').classList.add('hidden');
+            document.getElementById('modalFooter').classList.remove('hidden');
+            bookingModal.classList.remove('hidden');
+        }
+
+        function closeBookingModal() {
+            bookingModal.classList.add('hidden');
+            document.getElementById('pickup').value = '';
+            document.getElementById('dropoff').value = '';
+            document.getElementById('address').value = '';
+        }
+
+        function confirmBooking() {
+            const pickupInput = document.getElementById('pickup');
+            const dropoffInput = document.getElementById('dropoff');
+            const addressInput = document.getElementById('address');
+
+            if (!pickupInput.value || !dropoffInput.value || !addressInput.value.trim()) {
+                showToast('Please fill in all fields.');
+                return;
+            }
+            if (new Date(dropoffInput.value) <= new Date(pickupInput.value)) {
+                showToast('Drop-off date must be after the pickup date.');
+                return;
+            }
+
+            document.getElementById('bookingForm').classList.add('hidden');
+            document.getElementById('modalFooter').classList.add('hidden');
+            document.getElementById('confirmationMessage').classList.remove('hidden');
+
+            setTimeout(() => {
+                closeBookingModal();
+            }, 4000);
+        }
+
+        function updateEstimatedTotal() {
+            const pickupInput = document.getElementById('pickup');
+            const dropoffInput = document.getElementById('dropoff');
+            const estimatedTotalEl = document.getElementById('estimatedTotal');
+
+            const pickupDate = new Date(pickupInput.value);
+            const dropoffDate = new Date(dropoffInput.value);
+
+            if (pickupInput.value && dropoffInput.value && dropoffDate > pickupDate) {
+                const durationHours = (dropoffDate - pickupDate) / (1000 * 60 * 60);
+                const total = Math.ceil(durationHours) * currentVehicleRate;
+                estimatedTotalEl.textContent = `₹${total.toLocaleString()}`;
+            } else {
+                estimatedTotalEl.textContent = '₹0';
+            }
+        }
+        
+        // Event listeners for booking calculation
+        // Need to add these listeners after the modal content is guaranteed to be in the DOM
+        document.addEventListener('DOMContentLoaded', () => {
+             // Use event delegation for dynamically added content
+             document.body.addEventListener('change', function(event) {
+                if (event.target.id === 'pickup' || event.target.id === 'dropoff') {
+                    updateEstimatedTotal();
+                }
+             });
+        });
+    </script>
+</body>
+</html>
+
+
 
